@@ -38,7 +38,7 @@ function genMap(seed, mode = 'random') {
   for (let i = 0; i < N; i++) land[i] = comp[i] === best ? 1 : 0;
   const L = []; for (let i = 0; i < N; i++) if (land[i]) L.push(i);
   if (L.length < 1800) return genMap(seed + 1000003);
-  const NP = 128, sd = [L[r() * L.length | 0]];
+  const NP = mode === 'europe' ? 320 : 128, sd = [L[r() * L.length | 0]];
   while (sd.length < NP) { let bi = 0, bd = -1; for (let t = 0; t < 14; t++) { const c = L[r() * L.length | 0], d = Math.min(...sd.map(s => (s % W - c % W) ** 2 + ((s / W | 0) - (c / W | 0)) ** 2)); if (d > bd) { bd = d; bi = c } } sd.push(bi) }
   const lab = new Int16Array(N).fill(-1), ds = new Float64Array(N).fill(1e9), cn = Float32Array.from({ length: N }, () => 1 + r() * 1.2), hp = new Heap();
   sd.forEach((s, i) => { lab[s] = i; ds[s] = 0; hp.push(0, s) });
@@ -49,7 +49,7 @@ function genMap(seed, mode = 'random') {
     if (i + W < N && lab[i + W] >= 0 && lab[i + W] !== l) { adj[l].add(lab[i + W]); adj[lab[i + W]].add(l) } }
   const cx = sd.map((_, l) => sx[l] / ct[l]), cy = sd.map((_, l) => sy[l] / ct[l]), bd = sd.map(() => 1e9), P = sd.map((_, l) => ({ id: l, x: 0, y: 0, a: [...adj[l]] }));
   for (let i = 0; i < N; i++) { const l = lab[i]; if (l < 0) continue; const x = i % W, y = i / W | 0, d = (x - cx[l]) ** 2 + (y - cy[l]) ** 2; if (d < bd[l]) { bd[l] = d; P[l].x = x; P[l].y = y } }
-  const used = new Set(); P.forEach(p => { let n; do n = NM[r() * NM.length | 0] + NS[r() * NS.length | 0]; while (used.has(n)); used.add(n); p.n = n });
+  const used = new Set(); P.forEach((p, idx) => { let n = NM[r() * NM.length | 0] + NS[r() * NS.length | 0]; if (used.has(n)) { const root = n; let suffix = 2; while (used.has(n)) n = root + '-' + suffix++; } used.add(n); p.n = n });
   return { seed, lab, P };
 }
 const rle = a => { const o = []; let v = a[0], c = 0; for (const x of a) { if (x === v) c++; else { o.push(v, c); v = x; c = 1 } } o.push(v, c); return o };
