@@ -8,37 +8,97 @@ class Heap { constructor() { this.a = [] } get size() { return this.a.length }
   push(d, i) { const a = this.a; a.push([d, i]); let k = a.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (a[p][0] <= a[k][0]) break;[a[p], a[k]] = [a[k], a[p]]; k = p } }
   pop() { const a = this.a, t = a[0], l = a.pop(); if (a.length) { a[0] = l; let k = 0; for (; ;) { let c = 2 * k + 1; if (c >= a.length) break; if (c + 1 < a.length && a[c + 1][0] < a[c][0]) c++; if (a[k][0] <= a[c][0]) break;[a[k], a[c]] = [a[c], a[k]]; k = c } } return t } }
 const NM = ['Нор', 'Вел', 'Ост', 'Кар', 'Зар', 'Мир', 'Лес', 'Бел', 'Тор', 'Дон', 'Сев', 'Гор', 'Эль', 'Вос', 'Ар'], NS = ['ия', 'град', 'борг', 'ланд', 'мост', 'ск', 'дар', 'вия', 'ен', 'ово'];
+const EUROPE_MASK =
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" +
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" +
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" +
+  "000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000" +
+  "008003000000000000000000000000000000000000000000000000008003000000000000000000000000000000000000000000000000000003000000" +
+  "000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000010000000000000" +
+  "00000000000090f000000000000000000000000000000000000000000000000080787203000000000000000000000000000000000000000000000070" +
+  "3b7b1f000000000000000000000000000000000000000000000080bfff7f00000000000000000000000000000000000000000000907cdfff3f000000" +
+  "0000000000000000000000000000000000000004f8ffff0700000000000000000000000000000000000000000000e6ffffff370c0000000000000000" +
+  "00000000000000000000000000ffffffffff270000000000000000000000000000000000000000e0ffffffffff3f0000000000c00100000000000000" +
+  "00000000000070ffffffffff7f3f00000000c00700000000000000000000000080c1ffffffffffffff01000000e00300000000000000000000000060" +
+  "e5ffffffffffffff07000000c00100000000000000000000000080faffffffffffffff1f00c0000000000000000000000000000000e0e4ffffffffff" +
+  "ffff7f00003f008003000000000000000000000006fcffffffffffffffff01007e00f003000000000000000000000040ffffffffffffffffff0f00fe" +
+  "00fe030000000000000000000000e0ffffffffffffffffff3f001f80ff030000000000000000000000c0ffffffffffffffffff7f0007f0ff03000000" +
+  "0000000000000000f0ffffffffffffffffff7f8007f0ff030000000000000000000000f8ffffffffffffcfffffff001ef0ff03000000000000000000" +
+  "0000fcffffffffffffdfffffff003efeff030000000000000000000000ffffffffffffff7ffcff3f00fcffff030000000000000000000000ffffffff" +
+  "ffffffffc0ff1f3cfeffff030000000000000000000040feffffffffffffff03f0037efeffff0300000000000000000000c0ffffffffffffffff0700" +
+  "c0ffffffff0300000000000000000000c0ffffff1ff0ffffff0700f0ffffffff0300000000000000000000e0ffffff0fc0ffffff0700f8ffffffff03" +
+  "00000000000000000000c0ffffff03c0ffffff0700f8ffffffff0300000000000000000000f8ffffff03d0ffffff0f1ce0ffffffff03000000000000" +
+  "00000000f8ffffff01f0ffffff0ffef0ffffffff0300000000000000000000feffffff03f8ffffff0ffcffffffffff0300000000000000000000ffff" +
+  "ffff01fcffffff7fe0ffffffffff03000000000000000000c0fbffffff00ffffffffffc0ffffffffff03000000000000000000e4fdffff7f80ffffff" +
+  "ffffffffffffffff030000000000000000003efeffff1fe0ffffffffffffffffffffff03000000000000000000feffffff07f0ffffffffffffffffff" +
+  "ffff030000000000000000c0fdffffff01fcffffffffffffffffffffff03000000000000000050ffffff7f00feffffffffffffffffffffff03000000" +
+  "0000000000fcffffff1f00feffffffffffffffffffffff030000000600000000ffffffff3f00fcffffffffffffffffffffff030000000000000000fe" +
+  "ffffff1f00fcffffffffffffffffffffff030000000000000080ffffffff1f00fcffffffffffffffffffffff030000000000000080ffffffff1f00fc" +
+  "ffffffffffffffffffffff030000000000000040f0ffffff1f00fcffffffffffffffffffffff030000000000000080ffffffff1f00fcffffffffffff" +
+  "ffffffffff030000000000000000ffffffff3f00feff3fffffffffffffffffff0300000000000c0000fbffffffff21f03f00feffffffffffffffff03" +
+  "0000000000080000fdffffffff03800000e4ffffffffffffffff030000000000000080ffffffffff03000080ffffffffffffffffff03000000000000" +
+  "0080ffffffffff0000f8ffffffffffffffffffff030000000020000000fc7ff8ffff0000ffffffffffffffffffffff030000000020000000fe1ffcff" +
+  "1f0060ffffffffffffffffffffff03000000003f000000fe07fcff0f00f8feffffffffffffffffffff030000008c1f000000f001f8ff070010f8ffff" +
+  "ffffffffffffffff0300000084070000000000f0ff070000f8ffffffffffffffffffff03000000c1ff0300000080f0ff070330f8ffffffffffffffff" +
+  "ffff03000000d9ff01000000e0e2ff07037cf8ffffffffffffffffffff03000000c0ff0100000074c0ff0700fcffffffffffffffffffffff03000000" +
+  "e0ff000000007880ff0300feffffffffffffffffffffff03000000d07f00000000fe81ff0500feffffffffffffffffffffff03000000c00f00000000" +
+  "7ee01f0000feffffffffffffffffffffff0300000050ff030000003e3c0f0000feffffffffffffffffffffff0300000020fe07000000dc3d030000fe" +
+  "ffffffffffffffffffffff030000c01fff070000001c10200080feffffffffffffffffffffff030000f03fe00f000000380c00e0e1ffffffffffffff" +
+  "ffffffffff030000e03fe03f000000fcc003fcf3ffffffffffffffffffffffff030000fe1f807f000000f8f9c7ffffffffffffffffffffffffffff03" +
+  "0000fe0fc01f000000fcffefffffffffffffffffffffffffffff030000fe0fc2ff0000fcffffffffffffffffffffffffffffffffff030000fc1ffcff" +
+  "0000ffffffffffffffffffffffffffffffffffff030000f60ff8ff1fc0ffffffffffffffffffffffffffffffffffff030000fe07f8ff1fe0ffffffff" +
+  "ffffffffffffffffffffffffffff030000ff00ffff0ff0ffffffffffffffffffffffffffffffffffff0300000d00f8ff03f0ffffffffffffffffffff" +
+  "ffffffffffffffdf0100000000c0ff0ffeffffffffffffffffffffffffffffffffff070000000000feffe3ffffffffffffffffffffffffffffffffff" +
+  "ff0100000000001f00f0ffffffffffffffffffffffffffffffffff7f0000000000c00000f0ffffffffffffffffffffffffffffffffff730000000000" +
+  "000000feffffffffffffffffffffffffffffffffff01000000000000800cfeffffffffffffffffffffffffffffffffff0100000000000000fcffffff" +
+  "ffffffffffffffffffffffffffffff0100000000000030f8ffffffffffffffffffffffffffffffffffff00000000000000fcffffffffffffffffffff" +
+  "ffffffffffffffffff01000000000000fcffffffffffffffffffffffffffffffffffffff0300000000000080ffffffffffffffffffffffffffffffff" +
+  "ffffff3f00000000000000fefffffffffffffffffffffffffffffffeffff7f00000000000000feffffffffffffffffffffffffffff83ffffffff0000" +
+  "0000000000f8ffffffffffffffffffffff7ff81fc0ffffffff00000000000000f0ffffffffffffffffffffff3f000fe0ffffff7f00000000000000f0" +
+  "ffffffff7ffcffffffffff07e01ff0ffffff0700000000000000f0ffffffff3fecffffffffff0f80ffffffffff0300000000000000f0ffffffff3fc0" +
+  "ffffffffff010007f0ffffff0100000000000000f8fffffff33fc0ffffffffff01000080ffffff0100000000000000f8ffffff817f80ffffffffff00" +
+  "000000feffff0700000000c07f00f8fff71f80ff03feffffffff00000000e8ffff0700000000f8ffffffff010600ff03f8ffffff3f0000000000e0ff" +
+  "0700000000f8ffffffff010010fc07c0ffffff3f000000000000fd0f00000000f0ffffffff03001cf00f00fcffff3f000000000000e01f00000000f0" +
+  "ffffffff010018e0ff03f0ffff3f00e01f000000003f00000000f0ffffff3f00000080ff01f0ffffff00fcff00001f001c00000000f0ffffff030000" +
+  "1800f81ff0ffff1ffdffff1fe77f000000000000f0ffffff0100003e00c07ff0bf0304feffffffff7f000000000000f0ffffff0000001c008087e13f" +
+  "82feffffffffff7f000000000000f8ffff7f8003001c000006c07f00feffffffffffff070000000000fcffff7f0000001c00001e80bf00ffffffffff" +
+  "ffff000000000000fcffffff00000000000004803f01f8ffffffffffff010000000000f0ffff3f0000000000000600c405ffffffffffffff01000000" +
+  "0000f0ffff1f00000000c07f00007e12f0ffffffffffff010000000000f0ffff0700000000003e0000b840f0ffffffffffff03000000000000f8ff01" +
+  "0000000000700000784080ffffffff1f0000000000000000f0010000000000000000000000003cf88301000000000000000000000000000000000000" +
+  "000000004000208000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000700100" +
+  "400000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000" +
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" +
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" +
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" +
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000";
+const EUROPE_BITS = Uint8Array.from({ length: Math.ceil(W * H / 8) }, (_, i) => parseInt(EUROPE_MASK.slice(i * 2, i * 2 + 2), 16));
 
 function genMap(seed, mode = 'random') {
   const r = rng(seed * 9973 + 1), N = W * H, bl = [];
   let land = new Uint8Array(N);
   if (mode === 'europe') {
-    // Stylized Europe silhouette. Narrow bridges keep the British Isles and peninsulas playable.
-    const shapes = [
-      [[24,48],[34,42],[45,39],[55,31],[67,31],[76,26],[88,28],[98,18],[108,13],[117,18],[123,31],[130,39],[137,28],[141,14],[150,5],[160,8],[167,19],[176,29],[187,35],[201,42],[204,55],[195,65],[181,69],[169,77],[156,78],[147,88],[136,91],[127,86],[119,95],[111,108],[105,116],[99,105],[96,92],[87,84],[77,78],[68,83],[57,90],[43,85],[32,77],[25,65]],
-      [[42,38],[40,29],[44,21],[51,17],[57,22],[58,31],[54,38]], [[35,33],[33,27],[36,21],[40,24],[40,31]],
-      [[78,77],[84,82],[89,91],[92,103],[88,111],[84,101],[82,90]], [[99,91],[105,98],[110,109],[106,117],[101,108]],
-      [[15,57],[19,53],[22,61],[19,72],[15,68]]
-    ];
-    const inside = (x,y,poly) => { let hit=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))hit=!hit}return hit };
-    for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(shapes.some(poly=>inside(x,y,poly)))land[y*W+x]=1;
-    for(let x=54;x<=62;x++)land[34*W+x]=1;
-    for(let x=39;x<=43;x++)land[31*W+x]=1;
-    for(let x=77;x<=81;x++)land[78*W+x]=1;
-    for(let x=104;x<=108;x++)land[96*W+x]=1;
-    for(let x=19;x<=25;x++)land[61*W+x]=1;
+    // Real Europe land mask rasterized from Natural Earth 1:50m country outlines.
+    for (let i = 0; i < N; i++) land[i] = (EUROPE_BITS[i >> 3] >> (i & 7)) & 1;
   } else {
     for (let i = 0; i < 7; i++) bl.push([W * (.25 + r() * .5), H * (.28 + r() * .44), W * (.1 + r() * .15), H * (.14 + r() * .2)]);
   }
-  const A = Array.from({ length: 48 }, r), B = Array.from({ length: 204 }, r);
+    const A = Array.from({ length: 48 }, r), B = Array.from({ length: 204 }, r);
   const smp = (L, c, rr, x, y) => { const u = x / W * (c - 1), v = y / H * (rr - 1), i = Math.min(c - 2, u | 0), j = Math.min(rr - 2, v | 0), fu = u - i, fv = v - j, g = (a, b) => L[b * c + a]; return (g(i, j) * (1 - fu) + g(i + 1, j) * fu) * (1 - fv) + (g(i, j + 1) * (1 - fu) + g(i + 1, j + 1) * fu) * fv };
   if (mode !== 'europe') for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { let v = 0; for (const [bx, by, rx, ry] of bl) v = Math.max(v, 1 - ((x - bx) / rx) ** 2 - ((y - by) / ry) ** 2); v += .5 * (smp(A, 8, 6, x, y) - .5) + .3 * (smp(B, 17, 12, x, y) - .5); if (v > .12) land[y * W + x] = 1 }
-  const comp = new Int32Array(N).fill(-1); let best = 0, bs = 0, k = 0;
-  for (let s = 0; s < N; s++) { if (!land[s] || comp[s] >= 0) continue; const st = [s]; comp[s] = k; let c = 0; while (st.length) { const i = st.pop(); c++; for (const j of nb4(i)) if (land[j] && comp[j] < 0) { comp[j] = k; st.push(j) } } if (c > bs) { bs = c; best = k } k++ }
-  for (let i = 0; i < N; i++) land[i] = comp[i] === best ? 1 : 0;
+  const comp = new Int32Array(N).fill(-1), components = []; let best = 0, bs = 0;
+  for (let s = 0; s < N; s++) {
+    if (!land[s] || comp[s] >= 0) continue;
+    const id = components.length, st = [s], cells = []; comp[s] = id;
+    while (st.length) { const i = st.pop(); cells.push(i); for (const j of nb4(i)) if (land[j] && comp[j] < 0) { comp[j] = id; st.push(j) } }
+    components.push(cells); if (cells.length > bs) { bs = cells.length; best = id; }
+  }
+  const active = mode === 'europe' ? components.map((a, id) => id).filter(id => components[id].length >= 4) : [best];
+  const activeSet = new Set(active);
+  for (let i = 0; i < N; i++) if (!activeSet.has(comp[i])) land[i] = 0;
   const L = []; for (let i = 0; i < N; i++) if (land[i]) L.push(i);
-  if (L.length < 1800) return genMap(seed + 1000003);
-  const NP = mode === 'europe' ? 320 : 128, sd = [L[r() * L.length | 0]];
+  if (L.length < 1800) return genMap(seed + 1000003, mode);
+  const NP = mode === 'europe' ? 320 : 128;
+  const sd = mode === 'europe' ? active.map(id => { const a = components[id]; return a[r() * a.length | 0] }) : [L[r() * L.length | 0]];
   while (sd.length < NP) { let bi = 0, bd = -1; for (let t = 0; t < 14; t++) { const c = L[r() * L.length | 0], d = Math.min(...sd.map(s => (s % W - c % W) ** 2 + ((s / W | 0) - (c / W | 0)) ** 2)); if (d > bd) { bd = d; bi = c } } sd.push(bi) }
   const lab = new Int16Array(N).fill(-1), ds = new Float64Array(N).fill(1e9), cn = Float32Array.from({ length: N }, () => 1 + r() * 1.2), hp = new Heap();
   sd.forEach((s, i) => { lab[s] = i; ds[s] = 0; hp.push(0, s) });
@@ -48,6 +108,19 @@ function genMap(seed, mode = 'random') {
     if (x < W - 1 && lab[i + 1] >= 0 && lab[i + 1] !== l) { adj[l].add(lab[i + 1]); adj[lab[i + 1]].add(l) }
     if (i + W < N && lab[i + W] >= 0 && lab[i + W] !== l) { adj[l].add(lab[i + W]); adj[lab[i + W]].add(l) } }
   const cx = sd.map((_, l) => sx[l] / ct[l]), cy = sd.map((_, l) => sy[l] / ct[l]), bd = sd.map(() => 1e9), P = sd.map((_, l) => ({ id: l, x: 0, y: 0, a: [...adj[l]] }));
+  if (mode === 'europe') {
+    // Ferry-style links keep separated islands playable without drawing false land bridges.
+    const groups = new Map();
+    sd.forEach((s, pi) => { const id = comp[s]; if (!groups.has(id)) groups.set(id, []); groups.get(id).push(pi); });
+    const order = [...groups.keys()].sort((a, b) => components[b].length - components[a].length);
+    const connected = new Set(order.slice(0, 1));
+    for (const id of order.slice(1)) {
+      const here = groups.get(id), there = [...connected].flatMap(cid => groups.get(cid));
+      let ai = here[0], bi = there[0], bestD = Infinity;
+      for (const i of here) for (const j of there) { const d = (cx[i] - cx[j]) ** 2 + (cy[i] - cy[j]) ** 2; if (d < bestD) { bestD = d; ai = i; bi = j; } }
+      adj[ai].add(bi); adj[bi].add(ai); connected.add(id);
+    }
+  }
   for (let i = 0; i < N; i++) { const l = lab[i]; if (l < 0) continue; const x = i % W, y = i / W | 0, d = (x - cx[l]) ** 2 + (y - cy[l]) ** 2; if (d < bd[l]) { bd[l] = d; P[l].x = x; P[l].y = y } }
   const used = new Set(); P.forEach((p, idx) => { let n = NM[r() * NM.length | 0] + NS[r() * NS.length | 0]; if (used.has(n)) { const root = n; let suffix = 2; while (used.has(n)) n = root + '-' + suffix++; } used.add(n); p.n = n });
   return { seed, lab, P };
