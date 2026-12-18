@@ -120,6 +120,7 @@ function genMap(seed, mode = 'random') {
       for (const i of here) for (const j of there) { const d = (cx[i] - cx[j]) ** 2 + (cy[i] - cy[j]) ** 2; if (d < bestD) { bestD = d; ai = i; bi = j; } }
       adj[ai].add(bi); adj[bi].add(ai); connected.add(id);
     }
+    P.forEach((p, i) => { p.a = [...adj[i]]; });
   }
   for (let i = 0; i < N; i++) { const l = lab[i]; if (l < 0) continue; const x = i % W, y = i / W | 0, d = (x - cx[l]) ** 2 + (y - cy[l]) ** 2; if (d < bd[l]) { bd[l] = d; P[l].x = x; P[l].y = y } }
   const used = new Set(); P.forEach((p, idx) => { let n = NM[r() * NM.length | 0] + NS[r() * NS.length | 0]; if (used.has(n)) { const root = n; let suffix = 2; while (used.has(n)) n = root + '-' + suffix++; } used.add(n); p.n = n });
